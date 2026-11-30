@@ -763,7 +763,7 @@
       } else {
         // Brief silver arrival gleam right as the character locks into its home slot
         const sinceLock = elapsed - tLock;
-        if (sinceLock < 0.42) {
+        if (false && sinceLock < 0.42) {
           const gleam = (1 - sinceLock / 0.42);
           const g2 = gleam * gleam;
           lum = Math.min(255, lum + g2 * 65);
@@ -859,15 +859,14 @@
 
       // ---- INDEPENDENT LAYER 4: GENTLE ASCII FLICKER & HIGHLIGHT SHIMMER ----
       if (elapsed >= tLock && charIdx > 0 && reg !== R_BINDI && reg !== R_EYE_L && reg !== R_EYE_R) {
-        const flicker = Math.sin(elapsed * (1.8 + seedA[i] * 2.9) + seedB[i] * 62.8);
-        // Subtle silver shimmer strongest on bright highlights
-        const hiWeight = lum > 155 ? 1.0 : 0.42;
-        lum = clamp(lum + flicker * 11 * hiWeight, 22, 255);
-        // Occasional delicate 1-step ASCII glyph micro-shimmer on ~14% of highlight cells
-        if (seedC[i] > 0.86 && lum > 135 && flicker > 0.82) {
-          charIdx = clamp(charIdx + (seedA[i] > 0.5 ? 1 : -1), 1, RAMP_LEN - 1);
-        }
-      }
+  const flicker = Math.sin(elapsed * (1.8 + seedA[i] * 2.9) + seedB[i] * 62.8);
+
+  // Reduced brightness flickering
+  const hiWeight = lum > 155 ? 1.0 : 0.42;
+  lum = clamp(lum + flicker * 3 * hiWeight, 22, 255);
+
+  // Random character shimmer disabled
+}
 
       // ---- INDEPENDENT LAYER 5: INTERACTIVE CURSOR DISPLACEMENT & RIPPLES ----
       let forceX = 0;
@@ -1079,7 +1078,7 @@
     // =======================================================================
     // RENDER PASS 2: SUBTLE SILVER-WHITE BLOOM ON BRIGHTEST CHARACTERS & EYES
     // =======================================================================
-    if (glowCnt > 0) {
+    if (false && glowCnt > 0) {
       const gw = glowCanvas.width;
       const gh = glowCanvas.height;
       const gsx = gw / vw;
