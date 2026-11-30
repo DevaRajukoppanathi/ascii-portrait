@@ -243,27 +243,60 @@
       const zp = smootherstep(REVEAL_END, ZOOM_END, elapsed);
       this.zoomProgress = zp;
 
-      // Target close-up framing: eyes, bindi, nose, smile, upper mehendi hand & flowing side hair
-      const desiredCloseHeight = 325; // portrait units spanning crown-hair to chin/upper-hand
-      const desiredCloseWidth  = 465; // portrait units spanning left waves to right waves
-      const closeScale = Math.min(vh / desiredCloseHeight, vw / desiredCloseWidth);
-      const targetScale = Math.max(this.baseScale * 1.48, Math.min(this.baseScale * 2.12, closeScale));
+      
+      // Responsive cinematic zoom
+      const isMobile = vw / Math.max(1, vh) < 1.28;
 
-      // Subtle living micro-breathing drift after zoom settles (never resets to black)
+      // Subtle living micro-breathing drift after zoom settles
       const postZoom = smoothstep(ZOOM_END, ZOOM_END + 2.5, elapsed);
-      const breathZoom = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.34) * 0.022);
-      const breathPanX = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.23) * 4.5);
-      const breathPanY = postZoom * (Math.cos((elapsed - ZOOM_END) * 0.29) * 3.0);
 
-      // Focus point in portrait coordinates: eyes/bindi/nose/smile slightly centered
-      const focusX = FACE_CX - 14 + breathPanX;
-      const focusY = FACE_CY + 6 + breathPanY;
+      const breathZoom = postZoom *
+        (Math.sin((elapsed - ZOOM_END) * 0.34) * (isMobile ? 0.008 : 0.022));
 
-      const curScale = this.baseScale + (targetScale - this.baseScale) * zp;
+      const breathPanX = postZoom *
+        (Math.sin((elapsed - ZOOM_END) * 0.23) * (isMobile ? 2.0 : 4.5));
+
+      const breathPanY = postZoom *
+        (Math.cos((elapsed - ZOOM_END) * 0.29) * (isMobile ? 1.5 : 3.0));
+
+      let targetScale;
+      let focusX;
+      let focusY;
+
+      if (isMobile) {
+        // Mobile: gentle zoom to preserve the face and upper body
+        targetScale = this.baseScale * 1.12;
+
+        // Move the viewing focus slightly down to include the shoulders
+        focusX = FACE_CX + breathPanX;
+        focusY = FACE_CY + 65 + breathPanY;
+      } else {
+        // Laptop: preserve the original cinematic close-up
+        const desiredCloseHeight = 325;
+        const desiredCloseWidth = 465;
+
+        const closeScale = Math.min(
+          vh / desiredCloseHeight,
+          vw / desiredCloseWidth
+        );
+
+        targetScale = Math.max(
+          this.baseScale * 1.48,
+          Math.min(this.baseScale * 2.12, closeScale)
+        );
+
+        focusX = FACE_CX - 14 + breathPanX;
+        focusY = FACE_CY + 6 + breathPanY;
+      }
+
+      const curScale = this.baseScale +
+        (targetScale - this.baseScale) * zp;
+
       const finalScale = curScale * (1 + breathZoom);
 
       const closeOffsetX = vw * 0.515 - focusX * finalScale;
       const closeOffsetY = vh * 0.495 - focusY * finalScale;
+
 
       // Smoothly interpolate full-portrait anchor to face-centered close-up anchor
       const baseXScaled = vw - SRC_W * finalScale;
