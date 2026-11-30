@@ -226,12 +226,16 @@
         }
         this.baseOffsetX = vw - SRC_W * this.baseScale;
         this.baseOffsetY = vh - SRC_H * this.baseScale;
-      } else {
-        // Narrow / tall screens: frame the active portrait cleanly
-        this.baseScale = Math.min(vw / (SRC_W - 270), vh / SRC_H);
-        this.baseOffsetX = vw - SRC_W * this.baseScale;
-        this.baseOffsetY = (vh - SRC_H * this.baseScale) * 0.5;
-      }
+     } else {
+  // Mobile: fill the screen height and center the portrait
+  this.baseScale = Math.max(
+    vw / (SRC_W - 270),
+    vh / SRC_H
+  );
+
+  this.baseOffsetX = (vw - SRC_W * this.baseScale) * 0.5;
+  this.baseOffsetY = (vh - SRC_H * this.baseScale) * 0.5;
+}
     },
 
     update(elapsed) {
