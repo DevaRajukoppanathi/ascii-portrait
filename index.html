@@ -3,19 +3,254 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AMMU — A Beautiful Soul</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#30215F" />
+  <title>A Little Something — AMMU</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <canvas id="wallpaper" aria-label="Living ASCII Portrait Wallpaper"></canvas>
 
-  <div class="portrait-title">
-    <h1>AMMU</h1>
-    <p>A Beautiful Soul</p>
+  <!-- WELCOME PAGE -->
+  <section id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-frame">
+
+      <img
+        src="assets/welcome-bg.png"
+        class="welcome-art"
+        alt="A beautiful purple enchanted garden with flowers, butterflies and a moon"
+      />
+
+      <!-- Friendly message -->
+      <div class="welcome-copy">
+        <h1>Hi, Ammu!</h1>
+
+        <p>
+          Hope your day is filled with smiles,
+          sunshine and happy little moments.
+        </p>
+
+        <p>
+           A little creativity, a little fun.
+             Enjoy your visit!
+        </p>
+      </div>
+
+      <!-- Password form -->
+      <form id="passwordForm" class="password-form">
+
+        <label for="passwordInput" class="visually-hidden">
+          Enter password
+        </label>
+
+        <input
+          type="password"
+          id="passwordInput"
+          placeholder="Enter password to unlock"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-label="Enter password"
+          required
+        />
+
+        <button
+          type="submit"
+          id="continueButton"
+          aria-label="Continue"
+        >
+          Continue
+        </button>
+
+      </form>
+
+      <p
+        id="passwordMessage"
+        class="password-message"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+    </div>
+  </section>
+
+  <!-- TRANSITION SCREEN -->
+<section id="transitionScreen" class="transition-screen" hidden>
+  <div class="transition-loader"></div>
+  <h2>A little moment...</h2>
+  <p>Getting everything ready...</p>
+  <div class="transition-dots">
+    <span></span>
+    <span></span>
+    <span></span>
   </div>
+</section>
 
-  <script src="portrait-data.js"></script>
-  <script src="wallpaper.js"></script>
+
+  <!-- ASCII PORTRAIT PAGE -->
+  <main id="portraitStage" class="portrait-stage" hidden>
+
+    <canvas
+      id="wallpaper"
+      aria-label="Living ASCII Portrait"
+    ></canvas>
+
+    <div class="portrait-title">
+      <h1>AMMU</h1>
+      <p>A Beautiful Soul</p>
+    </div>
+
+    <!-- BACKGROUND MUSIC CONTROLS -->
+<div class="music-controls" id="musicControls">
+
+  <button type="button" id="musicToggle">
+    Play Music
+  </button>
+
+  <label for="musicVolume">Volume</label>
+
+  <input
+    type="range"
+    id="musicVolume"
+    min="0"
+    max="1"
+    step="0.05"
+    value="0.60"
+  />
+
+  
+
+</div>
+
+  </main>
+
+
+  <!-- BACKGROUND MUSIC: WE WILL ADD THE AUDIO FILE IN A LATER STEP -->
+  <audio
+  id="bgMusic"
+  src="assets/summer-evening.mp3"
+  loop
+  preload="none"
+></audio>
+
+
+  <!-- PASSWORD AND PAGE TRANSITION -->
+  <script>
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const transitionScreen = document.getElementById("transitionScreen");
+    const portraitStage = document.getElementById("portraitStage");
+    const passwordForm = document.getElementById("passwordForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const passwordMessage = document.getElementById("passwordMessage");
+    const continueButton = document.getElementById("continueButton");
+    const bgMusic = document.getElementById("bgMusic");
+    const musicToggle = document.getElementById("musicToggle");
+    const musicVolume = document.getElementById("musicVolume");
+
+   // Gentle starting volume
+    bgMusic.volume = Number(musicVolume.value);
+
+    function loadScript(source) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = source;
+        script.onload = resolve;
+        script.onerror = () => reject(
+          new Error("Could not load " + source)
+        );
+        document.body.appendChild(script);
+      });
+    }
+
+    passwordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const enteredPassword = passwordInput.value.trim().toLowerCase();
+
+      if (enteredPassword !== "ammu") {
+        passwordMessage.textContent =
+          "Not quite! Give it another try.";
+
+        passwordInput.value = "";
+        passwordInput.focus();
+        return;
+      }
+
+      continueButton.disabled = true;
+      // Start music when the user unlocks the page
+      bgMusic.currentTime = 0;
+      bgMusic.volume = Number(musicVolume.value);
+
+      bgMusic.play()
+        .then(() => {
+          musicToggle.textContent = "Pause Music";
+        })
+        .catch((error) => {
+          console.warn("Music could not start:", error);
+          musicToggle.textContent = "Play Music";
+        });
+     passwordMessage.textContent = "That's right! Getting everything ready...";
+welcomeScreen.classList.add("is-leaving");
+
+try {
+  // Fade out the welcome screen
+  await new Promise(resolve => setTimeout(resolve, 500));
+  welcomeScreen.hidden = true;
+
+  // Show the animated transition
+  transitionScreen.hidden = false;
+
+  // Keep it visible for about 2.3 seconds
+  await new Promise(resolve => setTimeout(resolve, 2300));
+
+  // Display the ASCII portrait
+  transitionScreen.hidden = true;
+  portraitStage.hidden = false;
+
+  await loadScript("portrait-data.js");
+  await loadScript("wallpaper.js");
+
+} catch (error) {
+  console.error(error);
+
+  transitionScreen.hidden = true;
+  portraitStage.hidden = true;
+  welcomeScreen.hidden = false;
+  welcomeScreen.classList.remove("is-leaving");
+
+  continueButton.disabled = false;
+  passwordMessage.textContent =
+    "The page couldn't load. Please refresh and try again.";
+}
+    });
+
+
+            // Play / Pause button
+        musicToggle.addEventListener("click", async () => {
+          if (bgMusic.paused) {
+            try {
+              await bgMusic.play();
+            } catch (error) {
+              console.warn("Music playback failed:", error);
+            }
+          } else {
+            bgMusic.pause();
+          }
+        });
+
+        // Update button text automatically
+        bgMusic.addEventListener("play", () => {
+          musicToggle.textContent = "Pause Music";
+        });
+
+        bgMusic.addEventListener("pause", () => {
+          musicToggle.textContent = "Play Music";
+        });
+
+        // Volume control
+        musicVolume.addEventListener("input", () => {
+          bgMusic.volume = Number(musicVolume.value);
+        });
+  </script>
+
 </body>
 </html>

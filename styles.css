@@ -1,18 +1,295 @@
 
-*, *::before, *::after {
+/* =========================================
+   GLOBAL STYLES
+========================================= */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #000000;
+  background: #21183f;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+body {
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =========================================
+   WELCOME SCREEN
+========================================= */
+
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, #7560b8 0%, #40346f 55%, #21183f 100%);
+  isolation: isolate;
+}
+
+/* Soft blurred artwork behind the main card */
+.welcome-screen::before {
+  content: "";
+  position: absolute;
+  inset: -35px;
+  background-image: url("assets/welcome-bg.png");
+  background-position: center;
+  background-size: cover;
+  filter: blur(24px) brightness(0.55);
+  transform: scale(1.08);
+  z-index: -1;
+}
+
+/* Main artwork container */
+.welcome-frame {
+  position: relative;
+  width: min(100vw, 55.77dvh);
+  aspect-ratio: 928 / 1664;
+  max-height: 100dvh;
+  overflow: hidden;
+  border-radius: 18px;
+  container-type: inline-size;
+  box-shadow:
+    0 20px 65px rgba(12, 5, 35, 0.5),
+    0 0 35px rgba(220, 174, 255, 0.15);
+  animation: frameAppear 1s ease both;
+}
+
+.welcome-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* =========================================
+   FRIENDLY WELCOME MESSAGE
+========================================= */
+
+.welcome-copy {
+  position: absolute;
+  z-index: 2;
+  left: 39%;
+  top: 30%;
+  width: 48%;
+  height: 18%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2%;
+  color: #54368a;
+}
+
+.welcome-copy h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 5.2cqw, 30px);
+  line-height: 1.2;
+  font-weight: bold;
+  margin-bottom: 4%;
+  color: #58358d;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.welcome-copy p {
+  width: 100%;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(10px, 2.65cqw, 15px);
+  line-height: 1.4;
+  color: #71568e;
+}
+
+.welcome-copy p + p {
+  margin-top: 5%;
+}
+
+/* =========================================
+   PASSWORD FORM
+   Real controls sit over the illustrated
+   password field and Continue button.
+========================================= */
+
+.password-form {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#passwordInput {
+  position: absolute;
+  left: 19%;
+  top: 54.2%;
+  width: 62%;
+  height: 5%;
+
+  border: none;
+  outline: none;
+  border-radius: 50px;
+
+  /* Covers the printed words in the background image */
+  background: linear-gradient(
+    180deg,
+    #fffaff 0%,
+    #f5edff 100%
+  );
+
+  color: #5b398f;
+  font-family: Arial, sans-serif;
+  font-size: clamp(12px, 3cqw, 19px);
+  font-weight: 600;
+  text-align: center;
+
+  padding: 0 12px;
+  box-shadow: inset 0 1px 3px rgba(90, 60, 145, 0.06);
+
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
+}
+
+#passwordInput::placeholder {
+  color: #73549c;
+  opacity: 1;
+  transition: opacity 0.15s ease;
+}
+
+Input:focus::placeholder {
+  opacity: 0;
+}
+
+#passwordInput::placeholder {
+  color: #73549c !important;
+  opacity: 1 !important;
+}
+
+#passwordInput:focus::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+
+#passwordInput:focus-visible {
+  outline: 2px solid rgba(113, 75, 174, 0.45);
+  outline-offset: -7px;
+}
+
+#continueButton {
+  position: absolute;
+  left: 24%;
+  top: 62.1%;
+  width: 52%;
+  height: 5.8%;
+
+  border: none;
+  border-radius: 50px;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+#continueButton:hover:not(:disabled) {
+  transform: scale(1.035);
+  filter: brightness(1.08);
+}
+
+#continueButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+#continueButton:disabled {
+  cursor: wait;
+}
+
+#continueButton:focus-visible {
+  outline: 3px solid #8060be;
+  outline-offset: 4px;
+}
+
+/* Screen-reader-only label */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Friendly password error message */
+.password-message {
+  position: absolute;
+  z-index: 5;
+  top: 69%;
+  left: 15%;
+  width: 70%;
+
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: clamp(10px, 2.5cqw, 15px);
+  line-height: 1.4;
+  font-weight: 600;
+  color: #68449a;
+}
+
+/* =========================================
+   WELCOME PAGE TRANSITION
+========================================= */
+
+.welcome-frame {
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
+}
+
+.welcome-screen.is-leaving .welcome-frame {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* =========================================
+   ASCII PORTRAIT SCREEN
+========================================= */
+
+.portrait-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
 }
 
 #wallpaper {
@@ -21,10 +298,13 @@ html, body {
   width: 100vw;
   height: 100vh;
   display: block;
-  background-color: #000000;
+  background: #000000;
 }
 
-/* Name and subtitle */
+/* =========================================
+   AMMU TITLE
+========================================= */
+
 .portrait-title {
   position: fixed;
   left: 50%;
@@ -38,18 +318,19 @@ html, body {
 }
 
 .portrait-title h1 {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(28px, 5vw, 46px);
   font-weight: 600;
   letter-spacing: 8px;
   color: #d4af37;
-  text-shadow: 0 0 8px rgba(212, 175, 55, 0.5),
-               0 0 20px rgba(212, 175, 55, 0.25);
+  text-shadow:
+    0 0 8px rgba(212, 175, 55, 0.5),
+    0 0 20px rgba(212, 175, 55, 0.25);
 }
 
 .portrait-title p {
   margin-top: 8px;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(12px, 2vw, 16px);
   letter-spacing: 3px;
   color: #e5e5e5;
@@ -67,8 +348,30 @@ html, body {
   }
 }
 
-/* Mobile adjustment */
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes frameAppear {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   MOBILE ADJUSTMENTS
+========================================= */
+
 @media (max-width: 600px) {
+  .welcome-frame {
+    border-radius: 12px;
+  }
+
   .portrait-title {
     bottom: 25px;
   }
@@ -76,4 +379,394 @@ html, body {
   .portrait-title h1 {
     letter-spacing: 6px;
   }
+
+  #passwordInput {
+    font-size: 13px;
+  }
+}
+
+/* Reduce movement for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+/* =========================================
+   FLOATING MUSIC CONTROLS
+========================================= */
+
+.music-controls {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 30;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  max-width: calc(100vw - 24px);
+  padding: 12px 15px;
+
+  color: #F5EAFB;
+  background: rgba(43, 30, 70, 0.88);
+  border: 1px solid rgba(216, 197, 239, 0.4);
+  border-radius: 16px;
+
+  box-shadow: 0 5px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+#musicToggle {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 30px;
+  background: #C5A6E8;
+  color: #30215F;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#musicToggle:hover {
+  background: #DFCCF5;
+}
+
+#musicVolume {
+  width: 85px;
+  accent-color: #C5A6E8;
+  cursor: pointer;
+}
+
+.music-credit {
+  flex-basis: 100%;
+  font-size: 10px;
+  color: #D7C9E8;
+  text-align: center;
+}
+
+.music-credit a {
+  color: #E5CBFF;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .music-controls {
+    top: 10px;
+    right: 10px;
+    gap: 8px;
+    padding: 9px 11px;
+  }
+
+  #musicVolume {
+    width: 65px;
+  }
+}
+
+
+/* Compact music controls - bottom right */
+.music-controls {
+  position: fixed;
+  top: auto;
+  right: 14px;
+  bottom: 14px;
+  z-index: 30;
+
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+
+  width: auto;
+  max-width: calc(100vw - 24px);
+  padding: 8px 11px;
+
+  background: rgba(43, 30, 70, 0.90);
+  border: 1px solid rgba(216, 197, 239, 0.4);
+  border-radius: 30px;
+
+  color: #F5EAFB;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+#musicToggle {
+  padding: 7px 11px;
+  border: none;
+  border-radius: 25px;
+  background: #C5A6E8;
+  color: #30215F;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#musicVolume {
+  width: 65px;
+  accent-color: #C5A6E8;
+  cursor: pointer;
+}
+
+/* Keep the controls clear of the portrait title on phones */
+@media (max-width: 600px) {
+  .music-controls {
+    right: 10px;
+    bottom: 95px;
+    gap: 7px;
+    padding: 7px 9px;
+  }
+
+  #musicToggle {
+    padding: 7px 9px;
+  }
+
+  #musicVolume {
+    width: 55px;
+  }
+}
+
+
+
+/* Mobile music controls only */
+@media (max-width: 600px) {
+  .music-controls {
+    top: 10px;
+    bottom: auto;
+    right: 10px;
+    left: auto;
+    gap: 7px;
+    padding: 7px 9px;
+    flex-wrap: nowrap;
+  }
+
+  #musicToggle {
+    padding: 7px 9px;
+  }
+
+  #musicVolume {
+    width: 55px;
+  }
+}
+
+
+
+
+/* Extra compact music controls on mobile */
+@media (max-width: 600px) {
+  .music-controls {
+    top: 6px;
+    right: 6px;
+    bottom: auto;
+    left: auto;
+
+    gap: 5px;
+    padding: 5px 7px;
+    flex-wrap: nowrap;
+
+    transform: scale(0.80);
+    transform-origin: top right;
+  }
+
+  #musicToggle {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .music-controls label {
+    font-size: 10px;
+  }
+
+  #musicVolume {
+    width: 45px;
+  }
+}
+
+
+
+
+
+/* Compact two-row music controls on mobile */
+@media (max-width: 600px) {
+  .music-controls {
+    position: fixed;
+    top: auto;
+    right: 6px;
+    bottom: 12px;
+    left: auto;
+
+    display: grid;
+    grid-template-columns: auto 48px;
+    grid-template-areas:
+      "button button"
+      "label slider";
+
+    align-items: center;
+    justify-items: center;
+    column-gap: 5px;
+    row-gap: 4px;
+
+    width: max-content;
+    padding: 6px 8px;
+
+    transform: scale(0.80);
+    transform-origin: bottom right;
+  }
+
+  #musicToggle {
+    grid-area: button;
+    justify-self: center;
+    padding: 5px 9px;
+    font-size: 10px;
+  }
+
+  .music-controls label {
+    grid-area: label;
+    font-size: 10px;
+  }
+
+  #musicVolume {
+    grid-area: slider;
+    width: 48px;
+  }
+}
+
+
+/* PURPLE TRANSITION SCREEN */
+.transition-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: radial-gradient(
+    circle at center,
+    #49336f 0%,
+    #30204f 50%,
+    #171126 100%
+  );
+
+  color: #F5EAFB;
+  text-align: center;
+  animation: transitionFade 0.7s ease forwards;
+}
+
+.transition-screen[hidden] {
+  display: none !important;
+}
+
+.transition-loader {
+  width: 65px;
+  height: 65px;
+  border: 3px solid rgba(229, 203, 255, 0.2);
+  border-top-color: #E5CBFF;
+  border-right-color: #C5A6E8;
+  border-radius: 50%;
+  margin-bottom: 24px;
+  animation: transitionSpin 1.2s linear infinite;
+  box-shadow: 0 0 22px rgba(197, 166, 232, 0.25);
+}
+
+.transition-screen h2 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.transition-screen p {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  color: #D7C9E8;
+  letter-spacing: 1px;
+}
+
+.transition-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.transition-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #DCC1F5;
+  animation: dotGlow 1s ease-in-out infinite alternate;
+}
+
+.transition-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.transition-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes transitionSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dotGlow {
+  from {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes transitionFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+/* SMOOTH FINAL TITLE REVEAL */
+.portrait-title {
+  opacity: 0;
+  animation: titleSoftReveal 2s ease 10.6s both;
+}
+
+.portrait-title h1 {
+  text-shadow:
+    0 0 8px rgba(230, 211, 154, 0.30),
+    0 0 18px rgba(230, 211, 154, 0.18);
+}
+
+@keyframes titleSoftReveal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+
+
+/* BEAUTIFUL SOUL SUBTITLE COLOR */
+.portrait-title p {
+  color: #ffffff;
+  text-shadow: 0 0 5px rgba(138, 90, 0, 0.2);
 }

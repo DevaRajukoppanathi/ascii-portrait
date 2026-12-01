@@ -89,6 +89,30 @@
   const baseIdx     = new Uint8Array(N);
   const baseLum     = new Uint8Array(N);
   const regionArr   = new Uint8Array(N);
+// Diagonal saree zari border coordinates
+const sareeZariPath = [
+  [83, 52],
+  [88, 55],
+  [93, 58],
+  [98, 61],
+  [103, 64],
+  [108, 67],
+  [112, 69]
+];
+
+const sareeZariRowByCol = new Map();
+
+for (let s = 0; s < sareeZariPath.length - 1; s++) {
+  const [x0, y0] = sareeZariPath[s];
+  const [x1, y1] = sareeZariPath[s + 1];
+
+  for (let col = x0; col <= x1; col++) {
+    const t = (col - x0) / (x1 - x0);
+    const row = y0 + (y1 - y0) * t;
+
+    sareeZariRowByCol.set(col, row);
+  }
+}
   const hairWeight  = new Float32Array(N);
   const hairStrand  = new Uint8Array(N);
   const hairZone    = new Uint8Array(N);
@@ -174,6 +198,8 @@
   const bucketX    = Array.from({ length: BUCKETS }, () => new Float32Array(N));
   const bucketY    = Array.from({ length: BUCKETS }, () => new Float32Array(N));
   const bucketCnt  = new Int32Array(BUCKETS);
+  const bucketRegion = Array.from({ length: BUCKETS }, () => new Uint8Array(N));
+  const bucketColor = Array.from({ length: BUCKETS }, () => new Uint8Array(N));
 
   // Pre-allocated glow pass buffer (only brightest highlights + eye shimmer)
   const glowChar = new Uint8Array(N);
@@ -692,7 +718,7 @@
     // Subtle living breathing cycle (Layer 3: Face / Hand / Body)
     const liveRamp = smoothstep(3.8, 6.2, elapsed);
     const breathPhase = elapsed * 1.15; // ~5.46s calm human breath
-    const bodyBreathY = Math.sin(breathPhase) * 0.72 * liveRamp;
+    const bodyBreathY = Math.sin(elapsed * 0.35) * 0.04 * liveRamp;
     const handBreathY = Math.sin(breathPhase - 0.35) * 0.44 * liveRamp;
     const faceBreathY = Math.sin(breathPhase - 0.55) * 0.28 * liveRamp;
     const faceBreathX = Math.sin(elapsed * 0.42) * 0.16 * liveRamp;
@@ -971,6 +997,21 @@
       bucketChar[bIdx][pos] = charIdx;
       bucketX[bIdx][pos] = sx;
       bucketY[bIdx][pos] = sy;
+      bucketRegion[bIdx][pos] = reg;
+
+      // Match this character's original grid cell to the diagonal saree zari path.
+      const sourceCol = rawCells[i][0];
+      const sourceRow = rawCells[i][1];
+      const targetRow = sareeZariRowByCol.get(sourceCol);
+      const distanceFromZari = targetRow === undefined
+        ? Infinity
+        : Math.abs(sourceRow - targetRow);
+
+      // Reveal the pink-and-gold accent only after the full portrait is assembled.
+      bucketColor[bIdx][pos] =
+        elapsed >= PHASE1_END && reg === R_BODY && distanceFromZari <= 0.55 ? 2 :
+        elapsed >= PHASE1_END && reg === R_BODY && distanceFromZari <= 1.35 ? 1 :
+        0;
 
       // Subtle glow contribution for brightest highlights & shimmering eyes
       if (lum > 186 || extraGlow > 0.14) {
@@ -1009,6 +1050,7 @@
         bucketChar[bIdx][pos] = p.glyphIdx;
         bucketX[bIdx][pos] = sx;
         bucketY[bIdx][pos] = sy;
+        bucketColor[bIdx][pos] = 0;
       }
     }
 
@@ -1047,6 +1089,7 @@
         bucketChar[bIdx][pos] = sp.glyphIdx;
         bucketX[bIdx][pos] = sx;
         bucketY[bIdx][pos] = sy;
+        bucketColor[bIdx][pos] = 0;
       }
     }
 
@@ -1063,17 +1106,27 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    for (let b = 0; b < BUCKETS; b++) {
-      const cnt = bucketCnt[b];
-      if (cnt === 0) continue;
-      ctx.fillStyle = PALETTE[b];
-      const chars = bucketChar[b];
-      const xs = bucketX[b];
-      const ys = bucketY[b];
-      for (let j = 0; j < cnt; j++) {
-        ctx.fillText(RAMP[chars[j]], xs[j], ys[j]);
-      }
-    }
+   for (let b = 0; b < BUCKETS; b++) {
+  const cnt = bucketCnt[b];
+  if (cnt === 0) continue;
+
+  ctx.fillStyle = PALETTE[b];
+
+  const chars = bucketChar[b];
+  const xs = bucketX[b];
+  const ys = bucketY[b];
+
+  for (let j = 0; j < cnt; j++) {
+    ctx.fillText(RAMP[chars[j]], xs[j], ys[j]);
+  }
+}
+
+
+
+   
+
+
+
 
     // =======================================================================
     // RENDER PASS 2: SUBTLE SILVER-WHITE BLOOM ON BRIGHTEST CHARACTERS & EYES
