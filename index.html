@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#30215F" />
-  <title>A Little Something — AMMU</title>
+  <title>A Little Something — CHINNI</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,16 +22,16 @@
 
       <!-- Friendly message -->
       <div class="welcome-copy">
-        <h1>Hi, Ammu!</h1>
+        <h1>Hi, Chinni!</h1>
 
         <p>
-          Hope your day is filled with smiles,
-          sunshine and happy little moments.
+           I made this little page with a little creativity
+           and lots of fun.
         </p>
 
         <p>
-           A little creativity, a little fun.
-             Enjoy your visit!
+            Hope this little page makes you smile.
+             Have fun exploring!
         </p>
       </div>
 
@@ -39,13 +39,13 @@
       <form id="passwordForm" class="password-form">
 
         <label for="passwordInput" class="visually-hidden">
-          Enter password
+          Enter the secret word
         </label>
 
         <input
           type="password"
           id="passwordInput"
-          placeholder="Enter password to unlock"
+          placeholder="Enter the secret word"
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
@@ -53,13 +53,13 @@
           required
         />
 
-        <button
-          type="submit"
-          id="continueButton"
-          aria-label="Continue"
-        >
-          Continue
-        </button>
+                <button
+            type="submit"
+            id="continueButton"
+            aria-label="Let's Explore"
+          >
+            Let's Explore ✨
+          </button>
 
       </form>
 
@@ -74,15 +74,31 @@
   </section>
 
   <!-- TRANSITION SCREEN -->
+<!-- CHINNI TRANSITION SCREEN -->
 <section id="transitionScreen" class="transition-screen" hidden>
-  <div class="transition-loader"></div>
-  <h2>A little moment...</h2>
-  <p>Getting everything ready...</p>
-  <div class="transition-dots">
-    <span></span>
-    <span></span>
-    <span></span>
+
+  <div class="transition-sparkle">
+    <span>✦</span>
   </div>
+
+  <h2>Yay, Chinni! ✨</h2>
+
+  <p class="transition-heading">
+    Something lovely is waiting...
+  </p>
+
+  <p class="transition-note">
+    Just a little moment while your page comes to life!
+  </p>
+
+  <div class="transition-stars">
+    <span>✦</span>
+    <span>✧</span>
+    <span>✦</span>
+    <span>✧</span>
+    <span>✦</span>
+  </div>
+
 </section>
 
 
@@ -166,14 +182,25 @@
 
       const enteredPassword = passwordInput.value.trim().toLowerCase();
 
-      if (enteredPassword !== "ammu") {
-        passwordMessage.textContent =
-          "Not quite! Give it another try.";
+        if (enteredPassword !== "chinni") {
+            passwordMessage.textContent =
+              "Oops! Not quite. Try once more! 😊";
 
-        passwordInput.value = "";
-        passwordInput.focus();
-        return;
-      }
+            passwordInput.value = "";
+
+            // Restart the animations on every incorrect attempt
+            passwordInput.classList.remove("is-shaking");
+            passwordMessage.classList.remove("show-error");
+
+            void passwordInput.offsetWidth;
+            void passwordMessage.offsetWidth;
+
+            passwordInput.classList.add("is-shaking");
+            passwordMessage.classList.add("show-error");
+
+            passwordInput.focus();
+            return;
+          }
 
       continueButton.disabled = true;
       // Start music when the user unlocks the page
@@ -200,14 +227,22 @@ try {
   transitionScreen.hidden = false;
 
   // Keep it visible for about 2.3 seconds
-  await new Promise(resolve => setTimeout(resolve, 2300));
+  await new Promise(resolve => setTimeout(resolve, 3000));
 
   // Display the ASCII portrait
-  transitionScreen.hidden = true;
-  portraitStage.hidden = false;
+  // Prepare the portrait behind the transition screen
+portraitStage.hidden = false;
 
-  await loadScript("portrait-data.js");
-  await loadScript("wallpaper.js");
+await loadScript("portrait-data.js");
+await loadScript("wallpaper.js");
+
+// Smoothly fade out the transition screen
+transitionScreen.classList.add("is-fading");
+
+await new Promise(resolve => setTimeout(resolve, 500));
+
+transitionScreen.hidden = true;
+transitionScreen.classList.remove("is-fading");
 
 } catch (error) {
   console.error(error);

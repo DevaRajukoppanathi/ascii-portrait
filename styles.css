@@ -234,7 +234,58 @@ Input:focus::placeholder {
   outline: 3px solid #8060be;
   outline-offset: 4px;
 }
+#continueButton {
+  position: absolute;
+  left: 24%;
+  top: 62.1%;
+  width: 52%;
+  height: 5.8%;
 
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50px;
+
+  background: linear-gradient(
+    180deg,
+    #A77BDD 0%,
+    #7850B8 100%
+  );
+
+  color: #FFFFFF;
+  font-family: Arial, sans-serif;
+  font-size: clamp(12px, 3cqw, 18px);
+  font-weight: 700;
+  white-space: nowrap;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+
+  box-shadow: 0 3px 10px rgba(70, 35, 110, 0.25);
+
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+#continueButton:hover:not(:disabled) {
+  transform: scale(1.035);
+  filter: brightness(1.08);
+}
+
+#continueButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+#continueButton:disabled {
+  cursor: wait;
+}
+
+#continueButton:focus-visible {
+  outline: 3px solid #8060BE;
+  outline-offset: 4px;
+}
 /* Screen-reader-only label */
 .visually-hidden {
   position: absolute;
@@ -643,7 +694,8 @@ Input:focus::placeholder {
 }
 
 
-/* PURPLE TRANSITION SCREEN */
+/* CHINNI'S MAGICAL TRANSITION SCREEN */
+
 .transition-screen {
   position: fixed;
   inset: 0;
@@ -654,90 +706,179 @@ Input:focus::placeholder {
   align-items: center;
   justify-content: center;
 
+  overflow: hidden;
+
   background: radial-gradient(
     circle at center,
-    #49336f 0%,
-    #30204f 50%,
+    #49336F 0%,
+    #30204F 52%,
     #171126 100%
   );
 
   color: #F5EAFB;
   text-align: center;
-  animation: transitionFade 0.7s ease forwards;
+
+  animation: transitionFade 0.7s ease both;
 }
 
 .transition-screen[hidden] {
   display: none !important;
 }
 
-.transition-loader {
-  width: 65px;
-  height: 65px;
-  border: 3px solid rgba(229, 203, 255, 0.2);
-  border-top-color: #E5CBFF;
-  border-right-color: #C5A6E8;
+/* GLOWING CENTRAL SPARKLE */
+
+.transition-sparkle {
+  width: 76px;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 25px;
+
+  border: 1px solid rgba(230, 211, 154, 0.5);
   border-radius: 50%;
-  margin-bottom: 24px;
-  animation: transitionSpin 1.2s linear infinite;
-  box-shadow: 0 0 22px rgba(197, 166, 232, 0.25);
+
+  background: rgba(230, 211, 154, 0.08);
+
+  box-shadow:
+    0 0 15px rgba(230, 211, 154, 0.2),
+    0 0 35px rgba(197, 166, 232, 0.2);
+
+  animation: sparklePulse 1.5s ease-in-out infinite;
 }
+
+.transition-sparkle span {
+  color: #E6D39A;
+  font-size: 42px;
+  text-shadow: 0 0 18px rgba(230, 211, 154, 0.8);
+  animation: sparkleRotate 3s linear infinite;
+}
+
+/* HEADING */
 
 .transition-screen h2 {
+  color: #E6D39A;
   font-family: Georgia, serif;
-  font-size: 25px;
-  letter-spacing: 2px;
+  font-size: clamp(23px, 5vw, 30px);
+  letter-spacing: 1.5px;
+  margin-bottom: 13px;
+  animation: textReveal 0.8s ease both;
+}
+
+/* MESSAGE */
+
+.transition-heading {
+  color: #F1DDFB;
+  font-family: Georgia, serif;
+  font-size: clamp(15px, 3.5vw, 18px);
   margin-bottom: 10px;
+  animation: textReveal 1s ease both;
 }
 
-.transition-screen p {
-  font-family: Arial, sans-serif;
-  font-size: 13px;
+.transition-note {
+  max-width: 280px;
+  padding: 0 15px;
+
   color: #D7C9E8;
-  letter-spacing: 1px;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+  animation: textReveal 1.2s ease both;
 }
 
-.transition-dots {
-  display: flex;
-  gap: 8px;
-  margin-top: 22px;
+/* FLOATING STARS */
+
+.transition-stars {
+  position: relative;
+  width: 180px;
+  height: 65px;
+  margin-top: 20px;
 }
 
-.transition-dots span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #DCC1F5;
-  animation: dotGlow 1s ease-in-out infinite alternate;
+.transition-stars span {
+  position: absolute;
+  color: #E6D39A;
+  font-size: 17px;
+  animation: floatingStar 1.5s ease-in-out infinite;
 }
 
-.transition-dots span:nth-child(2) {
-  animation-delay: 0.2s;
+.transition-stars span:nth-child(1) {
+  left: 5%;
+  top: 25px;
 }
 
-.transition-dots span:nth-child(3) {
-  animation-delay: 0.4s;
+.transition-stars span:nth-child(2) {
+  left: 28%;
+  top: 5px;
+  animation-delay: 0.3s;
 }
 
-@keyframes transitionSpin {
-  to { transform: rotate(360deg); }
+.transition-stars span:nth-child(3) {
+  left: 50%;
+  top: 25px;
+  animation-delay: 0.6s;
 }
 
-@keyframes dotGlow {
-  from {
-    opacity: 0.3;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.3);
-  }
+.transition-stars span:nth-child(4) {
+  left: 72%;
+  top: 5px;
+  animation-delay: 0.9s;
 }
+
+.transition-stars span:nth-child(5) {
+  right: 0;
+  top: 25px;
+  animation-delay: 1.2s;
+}
+
+/* ANIMATIONS */
 
 @keyframes transitionFade {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
+@keyframes sparklePulse {
+  0%, 100% {
+    transform: scale(0.94);
+    box-shadow: 0 0 15px rgba(230, 211, 154, 0.2);
+  }
+
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 35px rgba(230, 211, 154, 0.45);
+  }
+}
+
+@keyframes sparkleRotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatingStar {
+  0%, 100% {
+    opacity: 0.4;
+    transform: translateY(5px) scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-9px) scale(1.2);
+  }
+}
 
 /* SMOOTH FINAL TITLE REVEAL */
 .portrait-title {
@@ -769,4 +910,55 @@ Input:focus::placeholder {
 .portrait-title p {
   color: #ffffff;
   text-shadow: 0 0 5px rgba(138, 90, 0, 0.2);
+}
+
+
+/* INCORRECT PASSWORD ANIMATION */
+
+#passwordInput.is-shaking {
+  animation: passwordShake 0.45s ease;
+  outline: 2px solid rgba(220, 90, 120, 0.65);
+}
+
+@keyframes passwordShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-6px); }
+  30% { transform: translateX(6px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+  90% { transform: translateX(3px); }
+}
+
+#passwordMessage.show-error {
+  color: #A04465;
+  animation: errorMessagePop 0.35s ease both;
+}
+
+@keyframes errorMessagePop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* SMOOTH TRANSITION INTO THE PORTRAIT */
+.transition-screen.is-fading {
+  animation: transitionFadeOut 0.5s ease forwards;
+}
+
+@keyframes transitionFadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
